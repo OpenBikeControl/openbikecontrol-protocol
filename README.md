@@ -31,7 +31,7 @@ Read more in the announcement: [The Stages SB200 is the first hardware with Open
 ## Trainer apps
 These are the trainer apps that implement the OpenBikeControl protocol, or plan to, allowing users to control them using compatible BLE controllers or network-based input devices.
 
-- **Implemented:** MyWhoosh, TrainingPeaks Virtual, Strappo, icTrainer, Biketerra (Bluetooth), Ride Cave (Bluetooth), Velotoss (mDNS), Grimpa (Bluetooth), Auuki (Bluetooth), VoxVelo (mDNS, Bluetooth), VeloWorkout (Bluetooth), Pedalparty (Bluetooth), VeloPopuli (Bluetooth), Vieta (mDNS, Bluetooth), DirtWatts (Bluetooth), WattLog.pro (Bluetooth), REZVIVO (Bluetooth), OpenRadlr (Bluetooth), zwoTrainer (Bluetooth), Incyclist (mDNS, Bluetooth), Tour du Pain (Bluetooth), Rampida (Bluetooth), Everycol (Bluetooth), PedalCraft (Bluetooth), suffer.online (Bluetooth), Kardiacs, Sueur (mDNS, Bluetooth), TrainerKit, Pedal Mania, Warp (Bluetooth), hupser (Bluetooth), SaddleOut
+- **Implemented:** MyWhoosh, TrainingPeaks Virtual, Strappo, icTrainer, Biketerra (Bluetooth), Ride Cave (Bluetooth), Velotoss (mDNS), Grimpa (Bluetooth), Auuki (Bluetooth), VoxVelo (mDNS, Bluetooth), VeloWorkout (Bluetooth), Pedalparty (Bluetooth), VeloPopuli (Bluetooth), Vieta (mDNS, Bluetooth), DirtWatts (Bluetooth), WattLog.pro (Bluetooth), REZVIVO (Bluetooth), OpenRadlr (Bluetooth), zwoTrainer (Bluetooth), Incyclist (mDNS, Bluetooth), Tour du Pain (Bluetooth), Rampida (Bluetooth), Everycol (Bluetooth), PedalCraft (Bluetooth), suffer.online (Bluetooth), Kardiacs, Sueur (mDNS, Bluetooth), TrainerKit, Pedal Mania, Warp (Bluetooth), hupser (Bluetooth), SaddleOut, Gruvetto (Bluetooth)
 
 ### MyWhoosh
 
@@ -288,6 +288,14 @@ Status: **Implemented**
 ![SaddleOut logo](implementations/saddleout.png)
 
 [https://saddleout.com/](https://saddleout.com/)
+
+### Gruvetto
+
+Status: **Implemented** (Bluetooth)
+
+![Gruvetto logo](implementations/gruvetto.png)
+
+[https://gruvetto.com/](https://gruvetto.com/)
 
 # Implementations
 
