@@ -38,6 +38,7 @@ Devices must meet the following technical standards:
 
 #### 1. Protocol Compliance
 
+-  Advertise the OpenBikeControl 16-bit UUID `0xFC13` in the advertising packet
 -  Implement OpenBikeControl BLE service UUID (`d273f680-d548-419d-b9d1-fa0472345229`)
 -  Implement Button State characteristic (`d273f681-d548-419d-b9d1-fa0472345229`) with correct data format
 -  Implement standard BLE Device Information Service (`0x180A`)

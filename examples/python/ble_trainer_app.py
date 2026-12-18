@@ -33,6 +33,8 @@ from protocol_parser import (
 )
 
 # OpenBikeControl Service and Characteristic UUIDs
+# 16-bit UUID 0xFC13, advertised by every OpenBikeControl device (Bluetooth SIG assigned)
+OBC_ADVERTISED_UUID = "0000fc13-0000-1000-8000-00805f9b34fb"
 SERVICE_UUID = "d273f680-d548-419d-b9d1-fa0472345229"
 BUTTON_STATE_CHAR_UUID = "d273f681-d548-419d-b9d1-fa0472345229"
 HAPTIC_FEEDBACK_CHAR_UUID = "d273f682-d548-419d-b9d1-fa0472345229"
@@ -127,13 +129,15 @@ async def scan_for_devices(timeout: float = 5.0) -> list:
     Returns:
         List of discovered BLEDevice objects
     """
-    print(f"🔍 Scanning for OpenBikeControl devices (service UUID: {SERVICE_UUID})...")
+    print(f"🔍 Scanning for OpenBikeControl devices (0xFC13 or service UUID {SERVICE_UUID})...")
     print(f"   Scan timeout: {timeout} seconds\n")
     
     devices = []
     
     def detection_callback(device: BLEDevice, advertisement_data: AdvertisementData):
-        if SERVICE_UUID.lower() in [uuid.lower() for uuid in advertisement_data.service_uuids]:
+        # 0xFC13 finds every v2 device; the controller service UUID also finds v1 devices
+        advertised = [uuid.lower() for uuid in advertisement_data.service_uuids]
+        if OBC_ADVERTISED_UUID in advertised or SERVICE_UUID.lower() in advertised:
             if device not in devices:
                 devices.append(device)
                 print(f"✓ Found device: {device.name or 'Unknown'}")

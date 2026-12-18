@@ -358,11 +358,14 @@ direct-drive trainer exposes only the Trainer Service; a handlebar remote only
 the controller service. The Button State characteristic on the controller
 service is unchanged by this profile.
 
-**Advertisement:** Trainers advertise the Trainer Service UUID. A device that
+**Advertisement:** Every OpenBikeControl device advertises the 16-bit UUID
+`0xFC13` in its advertising packet, so apps find trainers and controllers with one
+scan filter. Next to it, trainers advertise the Trainer Service UUID. A device that
 offers both services cannot fit two 128-bit UUIDs into one advertising packet;
-such devices SHOULD put the controller service UUID in the advertising packet
-and the Trainer Service UUID in the scan response. Apps MUST discover services
-after connecting rather than relying on the advertisement alone.
+such devices put the controller service UUID in the advertising packet and the
+Trainer Service UUID in the scan response (see
+[Advertisement Requirements](BLE.md#advertisement-requirements)). Apps MUST
+discover services after connecting rather than relying on the advertisement alone.
 
 ### mDNS / TCP
 

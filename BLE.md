@@ -11,11 +11,20 @@ Sometimes it's easier to understand the protocol by looking at a concrete exampl
 - [Example Implementation for trainer app](https://github.com/OpenBikeControl/openbikecontrol-protocol/tree/main/examples/python/ble_trainer_app.py)
 - [Example Implementation for button controller](https://github.com/OpenBikeControl/openbikecontrol-protocol/tree/main/examples/python/mock_device_ble.py)
 
-## Service UUID
+## Service UUIDs
 
-**Primary Service UUID:** `d273f680-d548-419d-b9d1-fa0472345229`
+**OpenBikeControl 16-bit UUID:** `0xFC13` (full form `0000fc13-0000-1000-8000-00805f9b34fb`)
 
-This service UUID is used for OpenBikeControl device advertisement and discovery.
+`0xFC13` is assigned to OpenBikeControl by the Bluetooth SIG. Every OpenBikeControl
+device advertises it, whatever services it offers, so apps can find controllers,
+trainers and smart bikes with a single scan filter. Because a 16-bit UUID takes only
+4 bytes of the advertising packet, it fits next to a 128-bit service UUID. It is used
+for advertisement and discovery only: there is no GATT service with this UUID.
+
+**Primary (controller) Service UUID:** `d273f680-d548-419d-b9d1-fa0472345229`
+
+The controller service holds the characteristics below. Devices with buttons
+advertise it as well, so that apps that only know version 1 still find them.
 
 ---
 
@@ -234,10 +243,12 @@ The trainer never answers a write directly: it notifies the matching state
 characteristic whenever something changes. Only one client controls a trainer at a
 time, see [Control Ownership](TRAINER.md#control-ownership).
 
-**Advertisement:** Trainers advertise the Trainer Service UUID. Devices offering both
-services SHOULD advertise the controller service UUID in the advertising packet and
-the Trainer Service UUID in the scan response, since two 128-bit UUIDs do not fit in
-one packet. Apps MUST discover services after connecting.
+**Advertisement:** Trainers advertise `0xFC13` and the Trainer Service UUID in the
+advertising packet. Devices offering both services advertise `0xFC13` and the
+controller service UUID in the advertising packet, and the Trainer Service UUID in the
+scan response, since two 128-bit UUIDs do not fit in one packet. See
+[Advertisement Requirements](#advertisement-requirements). Apps MUST discover services
+after connecting.
 
 ---
 
@@ -268,13 +279,31 @@ Required for battery-powered devices:
 
 **Advertisement Data:**
 
-- **Service UUIDs**: Must advertise the primary service UUID `d273f680-d548-419d-b9d1-fa0472345229`
+- **16-bit Service UUID**: MUST advertise `0xFC13` in the advertising packet (not only in the scan response)
+- **128-bit Service UUID**: MUST advertise the UUID of the service the device offers: the controller service `d273f680-d548-419d-b9d1-fa0472345229` for devices with buttons, otherwise the Trainer Service `d273f690-d548-419d-b9d1-fa0472345229`. A device with both puts the Trainer Service UUID in the scan response
 - **Flags**: General discoverable mode, BR/EDR not supported
+- **Local Name**: in the scan response if it does not fit in the advertising packet
 
-**Example Advertisement:**
+Flags (3 bytes), the 16-bit UUID (4 bytes) and one 128-bit UUID (18 bytes) take 25 of
+the 31 bytes of a legacy advertising packet.
+
+**Example Advertisement (controller, or smart bike with buttons):**
 ```
-Flags: 0x06 (LE General Discoverable, BR/EDR not supported)
-Complete List of 128-bit Service UUIDs: d273f680-d548-419d-b9d1-fa0472345229
+Advertising packet:
+  Flags: 0x06 (LE General Discoverable, BR/EDR not supported)
+  Complete List of 16-bit Service UUIDs: 0xFC13
+  Complete List of 128-bit Service UUIDs: d273f680-d548-419d-b9d1-fa0472345229
+Scan response (smart bike only):
+  Complete List of 128-bit Service UUIDs: d273f690-d548-419d-b9d1-fa0472345229
+  Complete Local Name: <device name>
+```
+
+**Example Advertisement (trainer without buttons):**
+```
+Advertising packet:
+  Flags: 0x06 (LE General Discoverable, BR/EDR not supported)
+  Complete List of 16-bit Service UUIDs: 0xFC13
+  Complete List of 128-bit Service UUIDs: d273f690-d548-419d-b9d1-fa0472345229
 ```
 
 ---
@@ -295,8 +324,9 @@ Recommended BLE connection parameters for optimal performance:
 ### For App Developers
 
 1. **Device Discovery:**
-   - Scan for devices advertising service UUID `d273f680-d548-419d-b9d1-fa0472345229`
-   - Filter by device name if needed
+   - Scan for devices advertising `0xFC13`. This finds every OpenBikeControl device, and works as a service filter for background scanning on iOS
+   - To also find devices built for version 1, which only advertise the controller service, add `d273f680-d548-419d-b9d1-fa0472345229` to the scan filter
+   - Use the advertised 128-bit UUIDs to tell controllers from trainers before connecting, and filter by device name if needed
 
 2. **Connection:**
    - Connect and discover the OpenBikeControl service

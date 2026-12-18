@@ -46,6 +46,7 @@ single control-ownership rule over both BLE and the network.
 ### Quick Reference
 
 **BLE Protocol:**
+- Advertised 16-bit UUID (all devices): `0xFC13`, assigned to OpenBikeControl by the Bluetooth SIG
 - Service UUID: `d273f680-d548-419d-b9d1-fa0472345229`
 - Button State Characteristic (Read/Notify): `d273f681-d548-419d-b9d1-fa0472345229`
 - Haptic Feedback Characteristic (Write): `d273f682-d548-419d-b9d1-fa0472345229`
@@ -319,7 +320,7 @@ This means: Shift Up pressed (0x01, 0x01), Increase Difficulty pressed (0x30, 0x
 ### For App Developers
 
 1. **BLE Implementation:**
-   - Scan for devices advertising service UUID `d273f680-d548-419d-b9d1-fa0472345229`
+   - Scan for devices advertising `0xFC13` (add `d273f680-d548-419d-b9d1-fa0472345229` to also find version 1 devices)
    - Connect and discover the Button State characteristic (`d273f681-d548-419d-b9d1-fa0472345229`)
    - Discover the Haptic Feedback characteristic (`d273f682-d548-419d-b9d1-fa0472345229`)
    - Subscribe to notifications for real-time button updates
