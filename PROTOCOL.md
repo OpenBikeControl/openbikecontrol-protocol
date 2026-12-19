@@ -111,6 +111,7 @@ button IDs the connected app supports.
 | `0x19`    | Steer Right    | Steer right in-game         |
 | `0x1A`    | Brake          | Apply brake (use analog value for strength) |
 | `0x1B`    | Steering Angle | Proportional steering (use analog value for angle) |
+| `0x1C`    | Look Around    | Turn the rider's view left / right (use analog value for amount) |
 
 **Brake Analog Values:**
 - `0x00` = Released / no braking
@@ -173,6 +174,50 @@ and ignore `0x18`/`0x19` from that device while the angle is available.
 
 // Back to center
 [0x01, 0x1B, 0x80]
+```
+
+**Look Around Analog Values:**
+
+`0x1C` turns the rider's view to the side in proportion to an analog input such as
+a paddle, without steering. It is the proportional counterpart of the digital
+Left / Right (`0x12` / `0x13`) look actions.
+
+- `0x00` = Not looking (input released or lost); apps MUST return the view to straight ahead
+- `0x01` = Not used for look around; receivers MUST treat it as a no-op
+- `0x02-0xFE` = Signed amount: (value − `0x80`) / 126, from −1 to +1
+  - `0x80` = Straight ahead
+  - `0x81-0xFE` = Looking **right**, `0xFE` = fully right
+  - `0x02-0x7F` = Looking **left**, `0x02` = fully left
+- `0xFF` = Reserved; receivers MUST treat it as a no-op
+
+The amount is a share of the app's own look range, not an angle: the app decides
+how far "fully" turns the view (for example 90°) and MAY apply its own dead zone,
+response curve and smoothing. Devices with one input per side (a left and a right
+paddle) SHOULD send right travel minus left travel, clamped to ±1.
+
+Looking MUST NOT steer. A device MUST NOT send Steer Left / Steer Right (`0x18` /
+`0x19`) or Steering Angle (`0x1B`) for an input the user has assigned to Look
+Around. Devices SHOULD only send `0x1C` to apps that list it in their App
+Information message.
+
+**Update behavior:**
+
+- Send a new value whenever the encoded value changes, but no more often than
+  30 times per second per device. When the input settles, the last value MUST be sent.
+- When the input is released, send `0x80` or `0x00`. On disconnect, apps MUST
+  return the view to straight ahead.
+
+**Example:**
+
+```
+// Right paddle pulled half way
+[0x01, 0x1C, 0xBF]
+
+// Left paddle pulled fully
+[0x01, 0x1C, 0x02]
+
+// Released
+[0x01, 0x1C, 0x80]
 ```
 
 #### Social/Emotes (0x20-0x2F)
