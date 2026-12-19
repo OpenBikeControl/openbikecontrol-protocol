@@ -124,6 +124,16 @@ def test_format_button_state():
     result = format_button_state(0x1B, 0x01)
     assert "NO-OP" in result, f"Unexpected format: {result}"
 
+    # Look Around is a signed share of the app's look range centered on 0x80, positive = right
+    result = format_button_state(0x1C, 0xBF)
+    assert "Look Around" in result and "RIGHT 50%" in result, f"Unexpected format: {result}"
+    result = format_button_state(0x1C, 0x02)
+    assert "LEFT 100%" in result, f"Unexpected format: {result}"
+    result = format_button_state(0x1C, 0x80)
+    assert "CENTER" in result, f"Unexpected format: {result}"
+    result = format_button_state(0x1C, 0x00)
+    assert "RELEASED" in result, f"Unexpected format: {result}"
+
     # Cruise control target power is value x 5 watts
     result = format_button_state(0x3C, 0x64)
     assert "Cruise Control" in result and "500 W" in result, f"Unexpected format: {result}"

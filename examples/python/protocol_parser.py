@@ -28,6 +28,7 @@ BUTTON_NAMES = {
     0x19: "Steer Right",
     0x1A: "Brake",
     0x1B: "Steering Angle",
+    0x1C: "Look Around",
     # Social/Emotes (0x20-0x2F)
     0x20: "Emote",
     0x21: "Push to Talk",
@@ -168,6 +169,37 @@ def decode_steering_angle(state: int):
     return (state - 0x80) * 0.5
 
 
+def encode_look_around(amount: float) -> int:
+    """
+    Encode a look-around amount for button 0x1C.
+
+    Args:
+        amount: -1 (fully left) to +1 (fully right), 0 = straight ahead
+
+    Returns:
+        State byte (0x02-0xFE), clamped to +/-1
+    """
+    value = 0x80 + round(max(-1.0, min(1.0, amount)) * 126)
+    return max(0x02, min(0xFE, value))
+
+
+def decode_look_around(state: int):
+    """
+    Decode a 0x1C state byte.
+
+    Args:
+        state: State byte
+
+    Returns:
+        Amount from -1 (left) to +1 (right), 0.0 when not looking, or None for a no-op
+    """
+    if state == 0x00:
+        return 0.0
+    if state < 0x02 or state > 0xFE:
+        return None
+    return (state - 0x80) / 126
+
+
 def format_button_state(button_id: int, state: int) -> str:
     """
     Format button state for display.
@@ -208,6 +240,18 @@ def format_button_state(button_id: int, state: int) -> str:
             return f"{button_name}: CENTER (0.0°)"
         direction = "RIGHT" if angle > 0 else "LEFT"
         return f"{button_name}: {direction} {abs(angle):.1f}°"
+
+    # Special handling for Look Around (0x1C): signed share of the app's look range centered on 0x80
+    if button_id == 0x1C:
+        if state == 0:
+            return f"{button_name}: RELEASED"
+        if state == 1 or state == 0xFF:
+            return f"{button_name}: NO-OP (reserved 0x{state:02X})"
+        amount = decode_look_around(state)
+        if amount == 0:
+            return f"{button_name}: CENTER"
+        direction = "RIGHT" if amount > 0 else "LEFT"
+        return f"{button_name}: {direction} {abs(amount) * 100:.0f}%"
 
     # Special handling for Cruise Control button (0x3C): value x 5 watts, not a percentage
     if button_id == 0x3C:
